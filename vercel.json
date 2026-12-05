@@ -2,6 +2,11 @@
   "buildCommand": null,
   "outputDirectory": "site",
   "framework": null,
+  "functions": {
+    "api/sandbox.py": {
+      "includeFiles": "services/{popeye-scanner,mock-k8s-api}/**"
+    }
+  },
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
