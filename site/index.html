@@ -14,474 +14,6 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%235d3bf2'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='18' font-weight='700' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
   <style>
-    /* ============ design tokens ============ */
-    :root {
-      --bg:        #0a0c10;
-      --bg-soft:   #11141b;
-      --card:      #161922;
-      --border:    #232936;
-      --text:      #e6e8ec;
-      --text-dim:  #8a92a6;
-      --text-mute: #5a6275;
-      --accent:    #7c5cff;
-      --accent-2:  #00d4ff;
-      --accent-3:  #ff5c8a;
-      --good:      #4ade80;
-      --warn:      #fbbf24;
-      --bad:       #f87171;
-      --mono:      'JetBrains Mono','DejaVu Sans Mono','Sarasa Mono SC',ui-monospace,monospace;
-      --sans:      'Inter','DejaVu Sans','Noto Sans SC',system-ui,-apple-system,sans-serif;
-      --max:       1180px;
-    }
-
-    /* ============ reset ============ */
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { background: var(--bg); color: var(--text); font-family: var(--sans); }
-    body { font-size: 16px; line-height: 1.6; overflow-x: hidden; }
-    a { color: inherit; text-decoration: none; }
-    code, pre { font-family: var(--mono); }
-    ::selection { background: var(--accent); color: white; }
-
-    /* ============ layout ============ */
-    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
-
-    /* ============ nav ============ */
-    nav.top {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(10,12,16,0.7);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-    nav.top .row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 24px; max-width: var(--max); margin: 0 auto;
-    }
-    .logo {
-      font-family: var(--mono); font-weight: 700;
-      letter-spacing: 0.04em; font-size: 14px;
-      display: flex; align-items: center; gap: 10px;
-    }
-    .logo .mark {
-      width: 26px; height: 26px; border-radius: 6px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-3));
-      display: flex; align-items: center; justify-content: center;
-      font-family: var(--mono); font-weight: 900; font-size: 13px; color: white;
-    }
-    nav.top ul { display: flex; gap: 24px; list-style: none; }
-    nav.top ul a { color: var(--text-dim); font-size: 13px; font-weight: 500; transition: color 0.2s; }
-    nav.top ul a:hover { color: var(--text); }
-    .nav-cta {
-      font-size: 13px; font-weight: 600;
-      padding: 7px 14px; border-radius: 7px;
-      background: var(--text); color: var(--bg);
-      transition: transform 0.15s;
-    }
-    .nav-cta:hover { transform: translateY(-1px); }
-
-    @media (max-width: 720px) {
-      nav.top ul { display: none; }
-    }
-
-    /* ============ hero ============ */
-    .hero {
-      position: relative; padding: 100px 0 60px; overflow: hidden;
-    }
-    .hero::before {
-      content: ''; position: absolute; inset: -50% -20% auto -20%;
-      background:
-        radial-gradient(60% 50% at 20% 30%, rgba(124,92,255,0.25), transparent 70%),
-        radial-gradient(50% 50% at 80% 20%, rgba(0,212,255,0.18), transparent 70%),
-        radial-gradient(50% 50% at 50% 100%, rgba(255,92,138,0.18), transparent 70%);
-      filter: blur(40px); z-index: -1;
-    }
-    .hero .wrap { text-align: center; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 99px;
-      background: var(--bg-soft); border: 1px solid var(--border);
-      font-size: 12px; color: var(--text-dim); font-family: var(--mono);
-      margin-bottom: 28px;
-    }
-    .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good); box-shadow: 0 0 8px var(--good); }
-
-    h1.hero-title {
-      font-size: clamp(38px, 6vw, 64px);
-      font-weight: 800; letter-spacing: -0.02em; line-height: 1.05;
-      margin-bottom: 16px;
-    }
-    h1.hero-title .grad {
-      background: linear-gradient(120deg, var(--accent), var(--accent-2) 50%, var(--accent-3));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .hero-sub {
-      max-width: 660px; margin: 0 auto 36px;
-      color: var(--text-dim); font-size: 18px; line-height: 1.6;
-    }
-
-    .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 56px; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 12px 22px; border-radius: 9px;
-      font-size: 14px; font-weight: 600;
-      transition: transform 0.15s, box-shadow 0.2s;
-      border: 1px solid transparent;
-    }
-    .btn-primary {
-      background: linear-gradient(120deg, var(--accent), var(--accent-2));
-      color: white;
-      box-shadow: 0 8px 24px -8px rgba(124,92,255,0.5);
-    }
-    .btn-primary:hover { transform: translateY(-2px); }
-    .btn-secondary {
-      background: var(--card); color: var(--text);
-      border-color: var(--border);
-    }
-    .btn-secondary:hover { background: var(--bg-soft); border-color: var(--text-mute); }
-
-    .metrics {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
-      max-width: 800px; margin: 0 auto;
-    }
-    .metric { text-align: center; padding: 18px 8px; }
-    .metric .num {
-      font-family: var(--mono); font-size: 28px; font-weight: 700;
-      background: linear-gradient(120deg, var(--accent), var(--accent-2));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .metric .lbl { color: var(--text-mute); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
-
-    @media (max-width: 720px) {
-      .metrics { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .metric { padding: 12px 4px; }
-      .metric .num { font-size: 22px; }
-    }
-
-    /* ============ demo section ============ */
-    section { padding: 80px 0; }
-    section h2 {
-      font-size: 32px; font-weight: 700; letter-spacing: -0.01em;
-      margin-bottom: 12px; text-align: center;
-    }
-    section .lead {
-      text-align: center; color: var(--text-dim); font-size: 16px;
-      max-width: 580px; margin: 0 auto 48px;
-    }
-
-    .demo-frame {
-      max-width: 980px; margin: 0 auto;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; overflow: hidden;
-      box-shadow: 0 30px 80px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(124,92,255,0.1);
-    }
-    .demo-bar {
-      display: flex; align-items: center; gap: 8px;
-      padding: 12px 16px; background: var(--bg-soft);
-      border-bottom: 1px solid var(--border);
-    }
-    .demo-bar .dot { width: 11px; height: 11px; border-radius: 50%; }
-    .demo-bar .dot.r { background: #ff5f57; }
-    .demo-bar .dot.y { background: #febc2e; }
-    .demo-bar .dot.g { background: #28c840; }
-    .demo-bar .title {
-      flex: 1; text-align: center; font-family: var(--mono);
-      font-size: 12px; color: var(--text-mute);
-    }
-    .demo-frame img {
-      display: block; width: 100%; height: auto;
-      background: #1a1d21;
-    }
-
-    /* ============ architecture ============ */
-    .arch {
-      max-width: 1000px; margin: 0 auto;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 32px; overflow-x: auto;
-    }
-    .arch pre {
-      font-family: var(--mono); font-size: 13px; line-height: 1.55;
-      color: var(--text); white-space: pre;
-    }
-    .arch pre .a  { color: var(--accent); }
-    .arch pre .b  { color: var(--accent-2); }
-    .arch pre .c  { color: var(--accent-3); }
-    .arch pre .d  { color: var(--good); }
-    .arch pre .m  { color: var(--text-mute); }
-    .arch pre .h  { color: var(--warn); }
-
-    /* ============ components ============ */
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    @media (max-width: 920px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 22px;
-      transition: transform 0.15s, border-color 0.2s;
-    }
-    .card:hover { transform: translateY(-3px); border-color: var(--text-mute); }
-    .card .ic {
-      width: 36px; height: 36px; border-radius: 8px;
-      display: flex; align-items: center; justify-content: center;
-      font-family: var(--mono); font-weight: 700; font-size: 14px; color: white;
-      margin-bottom: 14px;
-    }
-    .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-    .card .port { font-family: var(--mono); font-size: 11px; color: var(--text-mute); margin-bottom: 12px; }
-    .card p { color: var(--text-dim); font-size: 14px; line-height: 1.55; }
-    .card .replace { margin-top: 12px; font-size: 12px; color: var(--text-mute); }
-    .card .replace code { color: var(--accent-2); background: var(--bg-soft); padding: 1px 5px; border-radius: 3px; font-size: 11px; }
-
-    /* ============ UAT table ============ */
-    .uat {
-      max-width: 980px; margin: 0 auto;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; overflow: hidden;
-    }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 12px 16px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--border); }
-    th { background: var(--bg-soft); color: var(--text-mute); font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 0.05em; }
-    td .pass { color: var(--good); font-weight: 600; }
-    td code { font-size: 12px; color: var(--accent-2); }
-    tr:last-child td { border-bottom: none; }
-    tr:hover { background: rgba(255,255,255,0.02); }
-    .uat-summary {
-      display: flex; align-items: center; gap: 12px; justify-content: center;
-      padding: 16px; background: var(--bg-soft);
-      border-top: 1px solid var(--border); font-size: 14px;
-    }
-    .uat-summary .big { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--good); }
-
-    /* ============ quickstart ============ */
-    .qs {
-      max-width: 980px; margin: 0 auto;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
-    }
-    @media (max-width: 760px) { .qs { grid-template-columns: 1fr; } }
-    .qs .pane {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; overflow: hidden;
-    }
-    .qs .pane-head {
-      display: flex; align-items: center; gap: 8px;
-      padding: 10px 16px; background: var(--bg-soft);
-      border-bottom: 1px solid var(--border);
-      font-size: 12px; font-weight: 600;
-    }
-    .qs .pane-head .tag {
-      font-family: var(--mono); font-size: 10px; font-weight: 700;
-      padding: 2px 7px; border-radius: 4px; color: white;
-    }
-    .qs .pane pre {
-      padding: 16px; font-size: 12.5px; line-height: 1.55;
-      overflow-x: auto; color: var(--text);
-    }
-    .qs .cmt { color: var(--text-mute); }
-    .qs .cmd { color: var(--accent-2); }
-    .qs .arg { color: var(--accent); }
-    .qs .str { color: var(--good); }
-
-    /* ============ footer ============ */
-    footer {
-      padding: 40px 0; border-top: 1px solid var(--border);
-      text-align: center;
-    }
-    footer .wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-    footer .row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-    footer .row a {
-      font-size: 13px; color: var(--text-dim); display: inline-flex; align-items: center; gap: 6px;
-      transition: color 0.2s;
-    }
-    footer .row a:hover { color: var(--text); }
-    footer .meta { font-size: 12px; color: var(--text-mute); font-family: var(--mono); }
-
-    /* ============ shared ============ */
-    .github-icon { width: 14px; height: 14px; }
-    .deploy-btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 10px 18px; border-radius: 8px;
-      background: black; color: white; font-size: 13px; font-weight: 600;
-      border: 1px solid #333;
-      transition: background 0.2s;
-    }
-    .deploy-btn:hover { background: #1a1a1a; }
-    .deploy-btn svg { width: 14px; height: 14px; }
-
-    .badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 5px;
-      font-family: var(--mono); font-size: 11px; font-weight: 600;
-      border: 1px solid var(--border); background: var(--bg-soft);
-      color: var(--text-dim);
-    }
-    .badge .ic { width: 10px; height: 10px; border-radius: 50%; }
-
-    /* fade-in animations */
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-    .fade { animation: fadeUp 0.6s ease-out both; }
-    .fade-1 { animation-delay: 0.05s; }
-    .fade-2 { animation-delay: 0.15s; }
-    .fade-3 { animation-delay: 0.25s; }
-    .fade-4 { animation-delay: 0.35s; }
-  
-    /* ============ demo banner ============ */
-    .demo-banner {
-      background: linear-gradient(90deg, #ff5c8a 0%, #fbbf24 50%, #ff5c8a 100%);
-      background-size: 200% 100%;
-      animation: bannerShimmer 3s ease-in-out infinite;
-      text-align: center;
-      padding: 10px 24px;
-      font-size: 13px;
-      font-weight: 700;
-      font-family: var(--mono);
-      color: #0a0c10;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    @keyframes bannerShimmer {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
-
-    /* ============ mock callout section ============ */
-    .mock-section {
-      padding: 60px 0;
-    }
-    .mock-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      margin-top: 32px;
-    }
-    @media (max-width: 760px) { .mock-grid { grid-template-columns: 1fr; } }
-    .mock-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px 24px;
-    }
-    .mock-card h4 {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .mock-card p {
-      font-size: 13px;
-      color: var(--text-dim);
-      line-height: 1.6;
-    }
-    .mock-card ul {
-      margin-top: 8px;
-      padding-left: 18px;
-      font-size: 13px;
-      color: var(--text-dim);
-      line-height: 1.7;
-    }
-    .mock-card ul li::marker {
-      color: var(--text-mute);
-    }
-    .mock-card code {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      background: var(--bg-soft);
-      padding: 2px 6px;
-      border-radius: 4px;
-      color: var(--accent-2);
-    }
-    .tag-mock {
-      display: inline-block;
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: var(--bad);
-      color: white;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .tag-real {
-      display: inline-block;
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: var(--good);
-      color: #0a0c10;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .mock-note {
-      text-align: center;
-      margin-top: 24px;
-      padding: 16px 24px;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 13px;
-      color: var(--text-dim);
-      line-height: 1.7;
-    }
-    .mock-note strong {
-      color: var(--text);
-    }
-
-    /* ============ codespaces CTA ============ */
-    .codespaces-cta {
-      text-align: center;
-      margin-top: 28px;
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    .btn-codespace {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 20px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-    .btn-codespace:hover { transform: translateY(-1px); }
-    .btn-codespace.primary {
-      background: linear-gradient(135deg, #00d4ff, #7c5cff);
-      color: white;
-      box-shadow: 0 4px 20px rgba(124, 92, 255, 0.3);
-    }
-    .btn-codespace.secondary {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    /* ============ LIVE TRIGGER (Touchpoint 1 — PRD §3.3) ============ */
-    .btn-trigger {
-      position: relative;
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 12px 22px; border-radius: 8px;
-      font-size: 14px; font-weight: 700; font-family: var(--sans);
-      background: linear-gradient(120deg, var(--accent), var(--accent-3));
-      color: white;
-      box-shadow: 0 8px 24px -8px rgba(124,92,255,0.55),
-                  0 0 0 1px rgba(124,92,255,0.4) inset;
-      cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.15s;
-      border: none;
-    }
-    .btn-trigger:hover:not(:disabled) {
-      transform: scale(1.02);
-      box-shadow: 0 14px 36px -8px rgba(124,92,255,0.7),
-                  0 0 0 1px rgba(124,92,255,0.6) inset;
-    }
-    .btn-trigger:active:not(:disabled) { transform: scale(0.99); }
-    .btn-trigger:disabled { cursor: not-allowed; opacity: 0.85; filter: saturate(0.7); }
     .btn-trigger .spin {
       width: 14px; height: 14px; border-radius: 50%;
       border: 2px solid rgba(255,255,255,0.35);
@@ -752,23 +284,20 @@
     .live-trigger .error-banner button:hover { opacity: 0.85; }
 
   </style>
+  <link rel="stylesheet" href="pipeline.css">
 </head>
 <body>
 
 
-<!-- ==================== DEMO BANNER ==================== -->
-<div class="demo-banner">
-  &#9888;&nbsp; TWO MODES &mdash; <strong>Real mode</strong> (kind + Popeye binary + Ollama + n8n + Prometheus) or <strong>sandbox</strong> (self-contained, no cluster needed)
-</div>
-
 <!-- ==================== NAV ==================== -->
-<nav class="top">
-  <div class="row">
+<nav class="top" aria-label="Site navigation">
+  <div class="row wrap">
     <a class="logo" href="#">
       <span class="mark">A</span>
       <span>A.O.P.S.</span>
     </a>
-    <ul>
+    <button class="section-menu" id="section-menu" type="button" aria-controls="section-links" aria-expanded="false" hidden>Sections</button>
+    <ul id="section-links">
       <li><a href="#demo">Demo</a></li>
       <li><a href="#architecture">Architecture</a></li>
       <li><a href="#components">Components</a></li>
@@ -776,44 +305,48 @@
       <li><a href="#uat">UAT</a></li>
       <li><a href="#quickstart">Quickstart</a></li>
     </ul>
-    <a class="nav-cta" href="https://github.com/adventurewave-labs/aops-sre-pipeline" target="_blank" rel="noopener">★ on GitHub</a>
+    <a class="nav-cta" href="https://github.com/adventurewave-labs/aops-sre-pipeline" target="_blank" rel="noopener">GitHub ↗</a>
   </div>
 </nav>
 
+<main>
 <!-- ==================== HERO ==================== -->
-<section class="hero">
+<section class="hero" aria-labelledby="hero-title">
   <div class="wrap">
-    <div class="pill fade fade-1">
-      <span class="dot"></span>
-      v0.1 · 15/15 UAT pass · MIT · 16 topics
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title">From alert to <span>incident runbook.</span></h1>
+        <p class="hero-sub">
+          A.O.P.S. is the Automated Off-the-shelf Pipeline SRE. Its self-hosted stack
+          uses Prometheus, n8n, Popeye, Ollama, and allowlist-gated <code>kubectl</code> remediation
+          to turn a Kubernetes alert into a Slack runbook.
+        </p>
+        <p class="hero-note">Run the browser sandbox with bundled fixtures, or launch the full stack against a local kind cluster.</p>
+        <div class="hero-actions">
+          <button id="aops-trigger-btn" class="btn-trigger" type="button" aria-label="Fire the A.O.P.S. pipeline">
+            <span class="btn-label">Fire the Pipeline</span>
+          </button>
+          <a href="#demo">Watch the recorded demo</a>
+        </div>
+        <div class="hero-resources">
+          <a class="btn" href="https://github.com/adventurewave-labs/aops-sre-pipeline" target="_blank" rel="noopener">View on GitHub</a>
+          <a class="btn" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fadventurewave-labs%2Faops-sre-pipeline" target="_blank" rel="noopener">Deploy to Vercel</a>
+        </div>
+      </div>
+      <figure class="pipeline-trace">
+        <figcaption>Alert path through the sandbox</figcaption>
+        <code class="trace-alert">PaymentAPIHighErrorRate</code>
+        <ol>
+          <li><strong>Receive the alert</strong><small>Prometheus</small></li>
+          <li><strong>Run the workflow</strong><small>n8n</small></li>
+          <li><strong>Scan the cluster</strong><small>Popeye</small></li>
+          <li><strong>Propose a plan</strong><small>Dify-lite</small></li>
+          <li><strong>Check the allowlist</strong><small>Remediation executor</small></li>
+          <li><strong>Render the runbook</strong><small>Slack preview</small></li>
+        </ol>
+      </figure>
     </div>
-    <h1 class="hero-title fade fade-2">
-      The autonomous <span class="grad">SRE pipeline</span><br>
-      that fixes itself.
-    </h1>
-    <p class="hero-sub fade fade-3">
-      A.O.P.S. catches a <strong>real Prometheus</strong> alert, scans the cluster with the <strong>real Popeye binary</strong>,
-      reasons through findings with an agentic loop backed by <strong>real Ollama LLM</strong>,
-      applies <strong>real kubectl remediation</strong>, and posts a Slack card &mdash;
-      all open-source, all self-hosted, fully air-gapped capable.
-    </p>
-    <div class="hero-actions fade fade-4">
-      <button id="aops-trigger-btn" class="btn-trigger" type="button" aria-label="Fire the A.O.P.S. pipeline">
-        <span class="btn-label">⚡ Fire the Pipeline</span>
-      </button>
-      <a class="btn btn-primary" href="#demo">
-        ▶ Watch the 30s demo
-      </a>
-      <a class="btn btn-secondary" href="https://github.com/adventurewave-labs/aops-sre-pipeline" target="_blank" rel="noopener">
-        <svg class="github-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.34c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.24.83 1.24.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>
-        View on GitHub
-      </a>
-      <a class="btn btn-secondary" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fadventurewave-labs%2Faops-sre-pipeline" target="_blank" rel="noopener">
-        ▲ Deploy to Vercel
-      </a>
-    </div>
-
-    <div class="metrics fade fade-4">
+    <div class="metrics">
       <div class="metric"><div class="num">9+</div><div class="lbl">Services</div></div>
       <div class="metric"><div class="num">15/15</div><div class="lbl">UAT pass</div></div>
       <div class="metric"><div class="num">~55ms</div><div class="lbl">Sandbox E2E</div></div>
@@ -823,14 +356,15 @@
 </section>
 
 <!-- ==================== LIVE TRIGGER (Touchpoint 1 — PRD §3) ==================== -->
-<section id="live-trigger" class="live-trigger" hidden>
+<section id="live-trigger" class="live-trigger" aria-labelledby="sandbox-title" hidden>
   <div class="wrap">
     <div class="lead-row">
-      <h2>Live sandbox run</h2>
+      <h2 id="sandbox-title" tabindex="-1">Live sandbox run</h2>
       <span class="cached-pill" id="aops-cached-pill" hidden>cached demo</span>
       <span style="color: var(--text-mute); font-size: 13px;">
-        Real Prometheus → n8n → Popeye → Dify-lite → Remediation → Slack, driven from the bundled <code style="color: var(--accent-2); font-size: 12px;">cluster_data.py</code> fixtures.
+        This run uses bundled <code>cluster_data.py</code> fixtures. The remediation stage checks the plan in dry-run mode.
       </span>
+      <button type="button" id="aops-run-again" hidden>Run again</button>
     </div>
 
     <div class="terminal-panel">
@@ -862,7 +396,7 @@
           <div class="val bad" id="aops-stat-findings">—</div>
         </div>
         <div class="stat">
-          <div class="lbl">Remediations applied</div>
+          <div class="lbl">Dry-run steps</div>
           <div class="val good" id="aops-stat-remediations">—</div>
         </div>
         <div class="stat">
@@ -882,7 +416,7 @@
           <span class="delta" id="aops-health-delta"></span>
         </div>
         <div class="health-block after">
-          <div class="lbl">Health after</div>
+          <div class="lbl">Projected health</div>
           <div class="grade" id="aops-health-after-grade">—</div>
           <div class="score" id="aops-health-after-score">—</div>
         </div>
@@ -907,28 +441,28 @@
 </section>
 
 <!-- ==================== DEMO ==================== -->
-<section id="demo" style="padding-top: 40px;">
-  <div class="wrap">
-    <h2>Watch it fire</h2>
-    <p class="lead">
-      Real Prometheus fires → real n8n catches → Popeye scans the cluster → agentic reasoning via Ollama LLM →
-      real kubectl remediation → Slack gets the card.
-    </p>
-    <div class="demo-frame">
-      <div class="demo-bar">
-        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-        <span class="title">zsh — ./run.sh demo · 140×50 · 30s</span>
-      </div>
-      <img src="aops-demo.gif" alt="A.O.P.S. pipeline demo" loading="lazy">
+<section id="demo" aria-labelledby="demo-title">
+  <div class="wrap demo-layout">
+    <div class="demo-copy">
+      <h2 id="demo-title">Watch the pipeline run</h2>
+      <p class="lead">
+        Follow a Prometheus alert as n8n starts the workflow, Popeye scans
+        the cluster, and Dify-lite prepares the incident runbook. The terminal
+        recording shows how the result reaches the Slack card.
+      </p>
+      <ul class="demo-stack" aria-label="Tools shown in the recording">
+        <li>Prometheus</li><li>n8n</li><li>Popeye</li><li>Dify-lite</li><li>Ollama</li><li>Slack</li>
+      </ul>
     </div>
-    <div style="text-align:center; margin-top: 18px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-      <span class="badge"><span class="ic" style="background:var(--accent)"></span>Prometheus</span>
-      <span class="badge"><span class="ic" style="background:var(--accent-2)"></span>n8n</span>
-      <span class="badge"><span class="ic" style="background:var(--good)"></span>Popeye</span>
-      <span class="badge"><span class="ic" style="background:var(--warn)"></span>Dify-lite</span>
-      <span class="badge"><span class="ic" style="background:var(--accent-3)"></span>Ollama</span>
-      <span class="badge"><span class="ic" style="background:#888"></span>Slack</span>
-    </div>
+    <figure class="demo-frame">
+      <figcaption>Terminal recording <code>./run.sh demo</code></figcaption>
+      <video aria-label="A.O.P.S. pipeline demo" controls playsinline preload="none"
+          width="1112" height="928" poster="aops-demo-poster.png">
+        <source src="aops-demo.mp4" type="video/mp4">
+        <a href="aops-demo.gif">Watch the original GIF</a>
+      </video>
+      <a class="text-link" href="aops-demo.gif">Original GIF recording</a>
+    </figure>
   </div>
 </section>
 
@@ -937,7 +471,17 @@
   <div class="wrap">
     <h2>Architecture</h2>
     <p class="lead">Nine services, one alert-driven chain. Real components with a sandbox fallback.</p>
-    <div class="arch">
+    <ol class="architecture-steps">
+      <li><h3>Prometheus and Alertmanager</h3><p>Fire <code>PaymentAPIHighErrorRate</code> when the alert rule trips.</p></li>
+      <li><h3>n8n workflow</h3><p>Accept the webhook and pass the affected namespace through the workflow.</p></li>
+      <li><h3>Popeye scanner</h3><p>Return cluster findings from kind or the bundled Kubernetes sandbox.</p></li>
+      <li><h3>Dify-lite and Ollama</h3><p>Turn findings into an operator runbook and structured remediation plan.</p></li>
+      <li><h3>Remediation executor</h3><p>Check the plan against the allowlist. The browser sandbox uses dry-run mode.</p></li>
+      <li><h3>Slack receiver</h3><p>Render the runbook and show the provenance of the findings.</p></li>
+    </ol>
+    <details class="architecture-source">
+      <summary>Open the original architecture diagram</summary>
+      <div class="arch" tabindex="0" role="region" aria-label="Detailed architecture diagram">
 <pre>
 <span class="m">┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐</span>
 <span class="m">│</span>                                                                                                              <span class="m">│</span>
@@ -969,7 +513,8 @@
 <span class="m">│</span>                                                                                                              <span class="m">│</span>
 <span class="m">└────────────────────────────────────────────────────────────────────────────────────────────┘</span>
 </pre>
-    </div>
+      </div>
+    </details>
   </div>
 </section>
 
@@ -980,56 +525,56 @@
     <p class="lead">Real components in Docker mode, lightweight Python fallbacks in sandbox. Swap any service without touching the others.</p>
     <div class="grid">
       <div class="card">
-        <div class="ic" style="background: linear-gradient(135deg, #ff5c5c, #ff8a5c)">K8s</div>
+        <div class="ic">K8s</div>
         <h3>Kubernetes (kind)</h3>
         <div class="port">real cluster / :8001 sandbox</div>
         <p>Real kind cluster with 3 nodes and 6 deliberately broken resources in payment-prod. Sandbox mode uses a Python mock implementing a subset of the K8s REST API with Bearer-token auth.</p>
         <div class="replace">Real mode: <code>kind</code> · Sandbox: <code>mock-k8s-api</code></div>
       </div>
       <div class="card">
-        <div class="ic" style="background: linear-gradient(135deg, #4ade80, #22c55e)">POP</div>
+        <div class="ic">POP</div>
         <h3>popeye-scanner</h3>
         <div class="port">:8004</div>
         <p>Real <code>popeye</code> Go binary (100+ diagnostic codes) with automatic fallback to built-in Python engine (14 codes). Both emit standard Popeye-shaped sanitizer JSON. Set <code>POPEYE_MODE=real</code> to prefer the binary.</p>
         <div class="replace">Replaces: <code>K8sGPT</code></div>
       </div>
       <div class="card">
-        <div class="ic" style="background: linear-gradient(135deg, #fbbf24, #f59e0b)">DFY</div>
+        <div class="ic">DFY</div>
         <h3>dify-lite</h3>
         <div class="port">:8002</div>
         <p>Agentic reasoning service implementing Dify.ai's OpenAI-compatible chat-completions API with a 2-round tool-calling loop. Defaults to real Ollama LLM; falls back to deterministic stub when Ollama is unreachable.</p>
         <div class="replace">Replaces: <code>Dify.ai</code></div>
       </div>
       <div class="card">
-        <div class="ic" style="background: linear-gradient(135deg, #ff5c8a, #c026d3)">OLL</div>
+        <div class="ic">OLL</div>
         <h3>ollama</h3>
         <div class="port">:11434</div>
         <p>Real <code>ollama/ollama</code> container serving <code>qwen2.5:0.5b</code> by default (pulled automatically on first boot). Swap to <code>llama3.1:8b</code> for higher-quality reasoning on a GPU host.</p>
         <div class="replace">Replaces: <code>any OpenAI-compat API</code></div>
       </div>
       <div class="card">
-        <div class="ic" style="background: linear-gradient(135deg, #888, #555)">SLK</div>
+        <div class="ic">SLK</div>
         <h3>Slack receiver</h3>
         <div class="port">:8003</div>
         <p>Set <code>REAL_SLACK_WEBHOOK_URL</code> to post to your real Slack channel. Without it, renders an auto-refreshing Slack-card HTML page at <code>/</code> and persists every alert at <code>/alerts.json</code>.</p>
         <div class="replace">Real mode: <code>Slack webhook</code> · Sandbox: <code>local HTML card</code></div>
       </div>
       <div class="card">
-        <div class="ic" style="background: linear-gradient(135deg, #7c5cff, #00d4ff)">N8N</div>
+        <div class="ic">N8N</div>
         <h3>n8n</h3>
         <div class="port">:5678</div>
         <p>Real <code>n8nio/n8n:latest</code> with visual workflow editor and auto-imported <code>aops-workflow.json</code>. Sandbox mode uses a lightweight Python executor that loads the same JSON.</p>
         <div class="replace">Real mode: <code>n8nio/n8n:latest</code> · Sandbox: <code>Python runner</code></div>
       </div>
       <div class="card">
-        <div class="ic" style="background: linear-gradient(135deg, #e85d4a, #d94040)">PROM</div>
+        <div class="ic">PROM</div>
         <h3>Prometheus + Alertmanager</h3>
         <div class="port">:9090 / :9093</div>
         <p>Real <code>prom/prometheus:v2.53.0</code> + <code>prom/alertmanager:v0.27.0</code> containers. Enable with <code>--profile monitoring</code>. Alertmanager fires the webhook to n8n when 5xx rate exceeds 5%.</p>
         <div class="replace">Real mode: <code>prom/prometheus</code> · Sandbox: <code>alert.sh</code></div>
       </div>
       <div class="card">
-        <div class="ic" style="background: linear-gradient(135deg, #22d3ee, #0891b2)">FIX</div>
+        <div class="ic">FIX</div>
         <h3>Remediation executor</h3>
         <div class="port">:8005</div>
         <p>Applies real <code>kubectl</code> commands against the live cluster: fixes images, raises memory limits, creates missing StorageClasses, patches Ingress routes. Re-scans with Popeye for before/after score comparison. Supports <code>DRY_RUN=1</code>.</p>
@@ -1112,6 +657,7 @@
     <h2>15/15 acceptance tests pass</h2>
     <p class="lead">Every component was verified in isolation and the full chain was tested end-to-end.</p>
     <div class="uat">
+      <div class="uat-scroll" tabindex="0" role="region" aria-label="Acceptance test results">
       <table>
         <thead>
           <tr>
@@ -1139,6 +685,7 @@
           <tr><td><code>T15</code></td><td>Slack card carries the agent&#x27;s runbook, not an empty envelope</td><td><span class="pass">✓ pass</span></td><td>69 ms</td></tr>
         </tbody>
       </table>
+      </div>
       <div class="uat-summary">
         <span class="big">15 / 15</span>
         <span>passed · 0 failed · end-to-end latency ~55ms · 24 Popeye findings · 4.2 KB remediation runbook<br><small>Durations are from the run that produced this badge; re-run <code>python3 scripts/run_uat.py</code> to reproduce.</small></span>
@@ -1150,12 +697,12 @@
 <!-- ==================== QUICKSTART ==================== -->
 <section id="quickstart">
   <div class="wrap">
-    <h2>Three ways to run it</h2>
-    <p class="lead">Sandbox (no Docker) for quick demo · Docker sandbox (no cluster) · Full real stack (kind + Ollama + n8n + Prometheus).</p>
+    <h2>Run the pipeline</h2>
+    <p class="lead">Start the sandbox without Docker, or run the full stack with kind, Ollama, n8n, and Prometheus.</p>
     <div class="qs">
       <div class="pane">
         <div class="pane-head">
-          <span class="tag" style="background:#888">SANDBOX</span>
+          <span class="tag">SANDBOX</span>
           <span>no Docker · stub backend · ~55ms</span>
         </div>
         <pre><span class="cmt"># clone + start all 6 services as Python processes</span>
@@ -1176,31 +723,30 @@
       </div>
       <div class="pane">
         <div class="pane-head">
-          <span class="tag" style="background:linear-gradient(135deg,#7c5cff,#00d4ff)">REAL STACK</span>
+          <span class="tag">REAL STACK</span>
           <span>kind + Popeye + Ollama + n8n + Prometheus · 1.5-4 s</span>
         </div>
         <pre><span class="cmt"># 1. Create a real K8s cluster with broken resources</span>
 <span class="cmd">./</span>scripts/setup-kind-cluster.sh up
 
 <span class="cmt"># 2. Point Docker at the cluster kubeconfig</span>
-<span class="cmd">export</span> KUBECONFIG_PATH=$(pwd)/.kubeconfig
+<span class="cmd">export</span> KUBECONFIG_PATH=$(pwd)/.kubeconfig.internal
 
 <span class="cmt"># 3. Bring up the full real stack</span>
-<span class="cmd">docker</span> <span class="arg">compose</span> up -d
+<span class="cmd">docker</span> <span class="arg">compose</span> -f docker-compose.yml -f docker-compose.real.yml --profile monitoring up -d
 
 <span class="cmt"># 4. Fire a test alert (or wait for real Prometheus)</span>
 <span class="cmd">./</span>run.sh alert
 
 <span class="cmt"># 5. Trigger real kubectl remediation + re-scan</span>
 <span class="cmd">curl</span> -X POST http://localhost:8005/remediate
-<span class="cmd">curl</span> http://localhost:8005/status
-
-<span class="cmt"># Enable real Prometheus + Alertmanager</span>
-<span class="cmd">docker</span> <span class="arg">compose</span> --profile monitoring up -d</pre>
+<span class="cmd">curl</span> http://localhost:8005/status</pre>
       </div>
     </div>
   </div>
 </section>
+
+</main>
 
 <!-- ==================== FOOTER ==================== -->
 <footer>
@@ -1221,16 +767,27 @@
 </footer>
 
 <script>
-  // Smooth scroll for in-page nav
-  document.querySelectorAll('a[href^="#"]').forEach(a => {
-    a.addEventListener('click', e => {
-      const target = document.querySelector(a.getAttribute('href'));
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
+  const menu = document.getElementById('section-menu');
+  const links = document.getElementById('section-links');
+
+  function setMenuOpen(open) {
+    menu.setAttribute('aria-expanded', String(open));
+    links.classList.toggle('is-open', open);
+  }
+
+  menu.addEventListener('click', () => setMenuOpen(menu.getAttribute('aria-expanded') !== 'true'));
+  links.addEventListener('click', event => {
+    if (event.target.closest('a')) setMenuOpen(false);
   });
+  menu.closest('nav').addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      setMenuOpen(false);
+      menu.focus();
+    }
+  });
+
+  menu.hidden = false;
+  document.documentElement.classList.add('nav-ready');
 </script>
 
 <script>
@@ -1265,26 +822,35 @@
     const retryBtn = document.getElementById('aops-retry-btn');
 
     let inFlight = null;       // AbortController for the current request
-    let lastRunId = null;      // PRD §3.6 case 2: only latest result is displayed
+    const runAgain = document.getElementById('aops-run-again');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const stageServices = {
+      prometheus: 'Prometheus + Alertmanager',
+      n8n: 'n8n-runner',
+      popeye: 'Popeye scanner',
+      'dify-lite': 'Dify-lite',
+      remediation: 'Remediation executor (dry run)',
+      slack: 'Slack card preview',
+    };
 
     // ---- UI state helpers ----
     function setButtonState(state) {
       // 'idle' | 'running' | 'done'
       btn.disabled = state === 'running';
+      runAgain.hidden = state !== 'done';
       if (state === 'running') {
         btnLabel.innerHTML = '<span class="spin"></span> Running…';
       } else if (state === 'done') {
         btnLabel.innerHTML = '<span class="pulse-dot"></span> Run Again';
       } else {
-        btnLabel.textContent = '⚡ Fire the Pipeline';
+        btnLabel.textContent = 'Fire the Pipeline';
       }
     }
 
     function revealSection() {
-      if (section.hasAttribute('hidden')) {
-        section.removeAttribute('hidden');
-        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      section.hidden = false;
+      section.querySelector('h2').focus({ preventScroll: true });
+      section.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
     }
 
     function clearTerminal() {
@@ -1293,84 +859,43 @@
       if (terminalEmpty) terminalEmpty.style.display = 'none';
     }
 
-    function appendLine({ icon = 'success', name, service, durationMs, snippet }) {
+    function appendPendingStage(name, service) {
       const line = document.createElement('div');
       line.className = 'line';
-
-      const iconEl = document.createElement('span');
-      iconEl.className = `icon ${icon}`;
-      if (icon === 'success') iconEl.textContent = '✓';
-      else if (icon === 'warning') iconEl.textContent = '!';
-      else if (icon === 'error') iconEl.textContent = '✗';
-      else if (icon === 'info') iconEl.textContent = 'i';
-      // 'pending' uses the ::after spinner, no text content
-
-      const body = document.createElement('div');
-      body.className = 'body';
-
-      const head = document.createElement('div');
-      const nameEl = document.createElement('span');
-      nameEl.className = 'name';
-      nameEl.textContent = name;
-      head.appendChild(nameEl);
-      if (service) {
-        const svcEl = document.createElement('span');
-        svcEl.className = 'svc';
-        svcEl.textContent = ' — ' + service;
-        head.appendChild(svcEl);
-      }
-      if (typeof durationMs === 'number') {
-        const durEl = document.createElement('span');
-        durEl.className = 'duration';
-        durEl.textContent = durationMs + 'ms';
-        head.appendChild(durEl);
-      }
-      body.appendChild(head);
-
-      if (snippet) {
-        const snip = document.createElement('div');
-        snip.className = 'snippet';
-        snip.textContent = snippet;
-        body.appendChild(snip);
-      }
-
-      line.appendChild(iconEl);
-      line.appendChild(body);
+      line.innerHTML = '<span class="icon pending" aria-hidden="true"></span>' +
+        '<div class="body"><div><span class="name"></span><span class="svc"></span>' +
+        '<span class="duration"></span></div><div class="snippet">Waiting for result…</div></div>';
+      line.querySelector('.name').textContent = name;
+      line.querySelector('.svc').textContent = ' — ' + service;
       terminal.appendChild(line);
-
-      // Auto-scroll
-      terminal.scrollTop = terminal.scrollHeight;
+      return line;
     }
 
-    function appendPendingStage(name, service) {
-      appendLine({ icon: 'pending', name, service, durationMs: null, snippet: 'executing…' });
-    }
-
-    function markStageComplete(lineEl, durationMs, snippet) {
-      // Replace the pending icon + snippet with the final state.
-      const icon = lineEl.querySelector('.icon');
-      icon.classList.remove('pending');
-      icon.classList.add('success');
-      icon.textContent = '✓';
-      // Update snippet
-      const snip = lineEl.querySelector('.snippet');
-      if (snip) snip.textContent = snippet;
-      // Update duration
-      const body = lineEl.querySelector('.body');
-      let dur = body.querySelector('.duration');
-      if (!dur) {
-        dur = document.createElement('span');
-        dur.className = 'duration';
-        body.querySelector('div').appendChild(dur);
+    function markStageComplete(line, stage) {
+      const status = stage?.status;
+      const state = status === 'success' ? 'success' : status === 'error' ? 'error' : 'warning';
+      const icon = line.querySelector('.icon');
+      icon.className = 'icon ' + state;
+      icon.textContent = state === 'success' ? '✓' : state === 'error' ? '✗' : '!';
+      const output = stage?.output || {};
+      line.querySelector('.snippet').textContent = status === 'success'
+        ? stageSnippet(stage.name, output) || 'Complete'
+        : output.error || (stage ? 'Stage reported ' + state : 'No stage result returned');
+      if (typeof stage?.duration_ms === 'number') {
+        line.querySelector('.duration').textContent = stage.duration_ms + 'ms';
       }
-      dur.textContent = durationMs + 'ms';
+    }
+
+    function escapeMarkup(value) {
+      const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return String(value ?? '').replace(/[&<>"']/g, character => entities[character]);
     }
 
     function showSummary(response) {
       const s = response.summary || {};
       const sc = response.slack_card || {};
 
-      summaryTotal.textContent = `· ${response.total_duration_ms}ms total · run ${response.run_id.slice(0,8)}`;
+      summaryTotal.textContent = `· ${response.total_duration_ms}ms total · run ${String(response.run_id || '').slice(0, 8)}`;
       document.getElementById('aops-stat-duration').textContent = response.total_duration_ms + 'ms';
       document.getElementById('aops-stat-findings').textContent = s.findings_detected ?? 0;
       document.getElementById('aops-stat-remediations').textContent = s.remediations_applied ?? 0;
@@ -1390,35 +915,37 @@
       cachedPill.hidden = !response.cached;
 
       // Slack preview
-      const provClass = sc.provenance_class || 'prov-fixtures';
+      const provClass = sc.provenance_class === 'prov-live' ? 'prov-live' : 'prov-fixtures';
+      const plan = (response.stages || []).find(stage => stage.name === 'remediation');
+      const steps = (plan?.output?.steps || []).map(step =>
+        '<code>' + escapeMarkup(step.verb) + ' ' + escapeMarkup(step.target) + '</code>'
+      ).join('<br>');
       const slackHtml = `
         <div class="head">
           <b># devops-alerts</b>
-          <span style="margin-left: auto;">A.O.P.S. · 1 alert · last update ${sc.ts || new Date().toISOString()}</span>
+          <span>A.O.P.S. · 1 alert · last update ${escapeMarkup(sc.ts || new Date().toISOString())}</span>
         </div>
         <div class="msg">
           <div class="row">
             <div class="avatar">AU</div>
             <div class="user">AURA-SRE Bot</div>
-            <div class="ts">${sc.ts || ''}</div>
+            <div class="ts">${escapeMarkup(sc.ts)}</div>
           </div>
           <div class="card-body">
             <div class="card-title">
               <span style="color: #ff5c5c">⚠</span>
-              ${sc.card_title || 'PaymentAPIHighErrorRate'}
+              ${escapeMarkup(sc.card_title || 'PaymentAPIHighErrorRate')}
             </div>
             <div class="card-meta">
               namespace: <code>payment-prod</code> ·
               severity: <code>critical</code> ·
-              score: <code>${sc.score ?? 0}/100 (${sc.grade || 'F'})</code> ·
-              <span class="prov ${provClass}">${sc.data_source || 'fixtures'}</span>
-              <span style="opacity: 0.55; margin-left: 4px;">${sc.engine || 'builtin-analyzers'}</span>
+              score: <code>${escapeMarkup(sc.score ?? 0)}/100 (${escapeMarkup(sc.grade || 'F')})</code> ·
+              <span class="prov ${provClass}">${escapeMarkup(sc.data_source || 'fixtures')}</span>
+              <span style="opacity: 0.55; margin-left: 4px;">${escapeMarkup(sc.engine || 'builtin-analyzers')}</span>
             </div>
             <div class="plan">
-              ✓ <strong>Plan applied:</strong> ${sc.plan_steps || 0} remediation step(s), all dry-run verified against the executor allowlist.<br>
-              <code>kubectl set image deployment/payment-api api=payments-api:v2.3</code><br>
-              <code>kubectl cordon worker-prod-02</code><br>
-              <code>kubectl apply -f storageclass-fast-ssd.yaml</code>
+              <strong>Plan checked:</strong> ${escapeMarkup(sc.plan_steps || 0)} dry-run steps.<br>
+              ${steps}
             </div>
           </div>
         </div>
@@ -1454,10 +981,10 @@
                `(errors=${fbs.error || 0} warnings=${fbs.warning || 0} info=${fbs.info || 0})`;
       }
       if (stageName === 'dify-lite') {
-        return `backend=${output.backend} plan_steps=${output.plan_steps.length} findings_input=${output.findings_input}`;
+        return `backend=${output.backend} plan_steps=${(output.plan_steps || []).length} findings_input=${output.findings_input}`;
       }
       if (stageName === 'remediation') {
-        return `mode=${output.mode} applied=${output.applied_steps} dry_run=${output.dry_run} allowlist_enforced=${output.allowlist_enforced}`;
+        return `mode=${output.mode} steps_checked=${output.applied_steps} dry_run=${output.dry_run} allowlist_enforced=${output.allowlist_enforced}`;
       }
       if (stageName === 'slack') {
         return `channel=${output.channel} title="${output.card_title}" score=${output.score}/100 (${output.grade})`;
@@ -1467,136 +994,62 @@
 
     // ---- Main pipeline runner ----
     async function firePipeline() {
-      // PRD §3.6 case 2: abort any in-flight request so only the latest
-      // click's result is displayed.
-      if (inFlight) {
-        inFlight.abort();
-        inFlight = null;
-      }
+      inFlight?.abort();
+      const controller = new AbortController();
+      inFlight = controller;
 
       hideError();
       revealSection();
       clearTerminal();
       summary.hidden = true;
       summary.classList.remove('visible');
-
+      warmup.hidden = true;
       setButtonState('running');
       runIdEl.textContent = 'run: starting…';
 
-      // PRD §3.6 case 3: cold-start marker — show "Warming up..." if the
-      // request takes longer than COLD_START_THRESHOLD_MS.
-      const startedAt = performance.now();
+      const lines = Object.entries(stageServices).map(([name, service]) => [
+        name, appendPendingStage(name, service),
+      ]);
       const warmupTimer = setTimeout(() => {
-        warmup.hidden = false;
+        if (inFlight === controller) warmup.hidden = false;
       }, COLD_START_THRESHOLD_MS);
-
-      // Pre-render the pending stages (PRD §3.5: stages render progressively).
-      const stageLines = {};
-      ['prometheus', 'n8n', 'popeye', 'dify-lite', 'remediation', 'slack'].forEach((name, i) => {
-        const services = {
-          prometheus: 'Prometheus + Alertmanager',
-          n8n: 'n8n-runner (workflow executor)',
-          popeye: 'Popeye scanner (14 builtin analyzers)',
-          'dify-lite': 'Dify-lite (agentic reasoning)',
-          remediation: 'Remediation executor (kubectl, dry-run)',
-          slack: 'Mock Slack (#devops-alerts)',
-        };
-        // Stagger the appearance so it feels like real-time execution.
-        setTimeout(() => {
-          // Use the lastRunId guard so a late-firing timeout from an aborted
-          // run doesn't pollute the terminal.
-          appendPendingStage(name, services[name]);
-        }, i * 120);
-      });
-
-      const controller = new AbortController();
-      inFlight = controller;
-
-      const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+      const timeout = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
 
       try {
-        const res = await fetch('/api/sandbox', {
+        const response = await fetch('/api/sandbox', {
           method: 'POST',
           signal: controller.signal,
           headers: { 'Accept': 'application/json' },
         });
-        clearTimeout(timeoutId);
-        clearTimeout(warmupTimer);
-        warmup.hidden = true;
-
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status} ${res.statusText}`);
-        }
-
-        const data = await res.json();
-        const elapsedMs = Math.round(performance.now() - startedAt);
-
-        // PRD §3.6 case 2: only render if this is still the latest click.
+        if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`);
+        const data = await response.json();
         if (inFlight !== controller) return;
 
-        // Mark each pending stage as complete with the real duration + snippet.
-        const stageOrder = ['prometheus', 'n8n', 'popeye', 'dify-lite', 'remediation', 'slack'];
-        const stageMap = {};
-        (data.stages || []).forEach(s => { stageMap[s.name] = s; });
-        stageOrder.forEach((name, i) => {
-          const stage = stageMap[name];
-          if (!stage) return;
-          // Find the pending line we added earlier — it's the i-th .line in the terminal.
-          const lines = terminal.querySelectorAll('.line');
-          const targetLine = lines[i];
-          if (targetLine) {
-            // Small delay per stage so completion appears progressive.
-            setTimeout(() => {
-              if (inFlight !== controller) return;
-              const snippet = stageSnippet(name, stage.output || {});
-              const icon = stage.status === 'success' ? 'success'
-                         : stage.status === 'warning' ? 'warning'
-                         : 'error';
-              // Replace the line entirely so the icon switches from pending to ✓/!/✗.
-              targetLine.querySelector('.icon').className = `icon ${icon}`;
-              targetLine.querySelector('.icon').textContent =
-                icon === 'success' ? '✓' : icon === 'warning' ? '!' : '✗';
-              const snip = targetLine.querySelector('.snippet');
-              if (snip) snip.textContent = snippet || 'done';
-              const body = targetLine.querySelector('.body > div');
-              let dur = body.querySelector('.duration');
-              if (!dur) {
-                dur = document.createElement('span');
-                dur.className = 'duration';
-                body.appendChild(dur);
-              }
-              dur.textContent = stage.duration_ms + 'ms';
-            }, i * 200);
-          }
-        });
-
-        // Update run id + show summary after the last stage completes.
-        runIdEl.textContent = 'run: ' + (data.run_id || '').slice(0, 8);
-        lastRunId = data.run_id;
-
-        setTimeout(() => {
-          if (inFlight !== controller) return;
-          showSummary(data);
-          setButtonState('done');
-          inFlight = null;
-        }, stageOrder.length * 200 + 200);
-
-      } catch (err) {
-        clearTimeout(timeoutId);
+        clearTimeout(timeout);
         clearTimeout(warmupTimer);
         warmup.hidden = true;
+        runIdEl.textContent = 'run: ' + String(data.run_id || '').slice(0, 8);
 
-        if (err.name === 'AbortError') {
-          // Either user aborted (clicked again) or our timeout fired.
-          if (inFlight === controller) {
-            showError('Pipeline timed out after 10s. The serverless function may be cold-starting — try again.');
-            setButtonState('idle');
-            inFlight = null;
-          }
-          // If inFlight !== controller, the user clicked again; do nothing.
-        } else {
-          showError('Pipeline failed: ' + (err.message || String(err)));
-          setButtonState('idle');
+        const results = new Map((data.stages || []).map(stage => [stage.name, stage]));
+        for (const [name, line] of lines) {
+          if (!reducedMotion.matches) await new Promise(resolve => setTimeout(resolve, 120));
+          if (inFlight !== controller) return;
+          markStageComplete(line, results.get(name));
+        }
+        showSummary(data);
+        setButtonState('done');
+      } catch (error) {
+        if (inFlight !== controller) return;
+        const message = error.name === 'AbortError'
+          ? 'Pipeline timed out after 10s. Try again.'
+          : 'Pipeline failed: ' + (error.message || String(error));
+        showError(message);
+        setButtonState('idle');
+      } finally {
+        clearTimeout(timeout);
+        clearTimeout(warmupTimer);
+        if (inFlight === controller) {
+          warmup.hidden = true;
           inFlight = null;
         }
       }
@@ -1604,6 +1057,7 @@
 
     btn.addEventListener('click', firePipeline);
     retryBtn.addEventListener('click', firePipeline);
+    runAgain.addEventListener('click', firePipeline);
   })();
 </script>
 
