@@ -29,6 +29,7 @@ import re
 import json
 import time
 import uuid
+from http.server import BaseHTTPRequestHandler
 from typing import Any
 
 # ---------------------------------------------------------------------------
@@ -44,11 +45,9 @@ for p in (SCANNER_DIR, K8S_DIR):
     if os.path.isdir(p) and p not in sys.path:
         sys.path.insert(0, p)
 
-# Force sandbox mode before importing scanner (so it never tries to reach
-# a real cluster — PRD §7.2 security: "No secrets, API keys, or credentials
-# are exposed in client-side JavaScript" extends to the serverless too).
-os.environ.setdefault("AOPS_MODE", "sandbox")
-os.environ.setdefault("POPEYE_MODE", "builtin")
+# Keep import-time configuration on the fixture-only path as well.
+os.environ["AOPS_MODE"] = "sandbox"
+os.environ["POPEYE_MODE"] = "builtin"
 
 # Import the real scanner module.
 import scanner  # type: ignore  # noqa: E402
@@ -89,7 +88,10 @@ class FixtureKubeClient(scanner.KubeClient):  # type: ignore
         return True, "fixture-client (cluster_data.py, bundled)"
 
 
-# Patch the module-global CLIENT so _get() uses fixtures, not HTTP.
+# The public endpoint always uses bundled fixtures and built-in analyzers,
+# even if this deployment inherits settings meant for a real-mode service.
+scanner.AOPS_MODE = "sandbox"
+scanner.POPEYE_MODE = "builtin"
 scanner.CLIENT = FixtureKubeClient()
 
 
@@ -408,76 +410,31 @@ def fallback_response(reason: str) -> dict:
 
 # ---------------------------------------------------------------------------
 # Vercel Python serverless entrypoint.
-#
-# Vercel's Python runtime invokes a top-level function with a Request object.
-# The exact signature varies by SDK version; we expose both `handler` and
-# async `POST`/`GET`/`OPTIONS` so the runtime can find whichever it expects.
 # ---------------------------------------------------------------------------
-def _build_response(status: int, body: dict) -> dict:
-    """Build a Vercel-style response dict (statusCode + headers + body)."""
-    return {
-        "statusCode": status,
-        "headers": {
-            "Content-Type": "application/json",
-            "Cache-Control": "no-store",
-            "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-            "Access-Control-Allow-Headers": "Content-Type",
-        },
-        "body": json.dumps(body, default=str),
-    }
-
-
-def handler(request=None):
-    """Sync entrypoint — works with `vercel dev` and older runtimes."""
+def respond():
     try:
         response = run_pipeline()
-        return _build_response(200, response)
-    except Exception as e:
-        return _build_response(200, fallback_response(f"sandbox pipeline raised: {e}"))
+    except Exception as exc:
+        response = fallback_response(f"sandbox pipeline raised: {exc}")
+    return json.dumps(response, default=str).encode("utf-8")
 
 
-# Vercel Python SDK shape — preferred when the runtime has `vercel_functions`.
-try:
-    from vercel_functions import Request, Response  # type: ignore
+class handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        body = respond()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(body)
 
-    async def POST(request: Request) -> Response:
-        try:
-            response = run_pipeline()
-            return Response(
-                status_code=200,
-                headers={
-                    "Content-Type": "application/json",
-                    "Cache-Control": "no-store",
-                    "Access-Control-Allow-Origin": "*",
-                },
-                body=json.dumps(response, default=str),
-            )
-        except Exception as e:
-            fallback = fallback_response(f"sandbox pipeline raised: {e}")
-            return Response(
-                status_code=200,
-                headers={
-                    "Content-Type": "application/json",
-                    "Cache-Control": "no-store",
-                    "Access-Control-Allow-Origin": "*",
-                },
-                body=json.dumps(fallback, default=str),
-            )
+    do_GET = do_POST
 
-    async def GET(request: Request) -> Response:
-        """Idempotent GET — same pipeline, useful for warm-up / health checks."""
-        return await POST(request)
-
-    async def OPTIONS(request: Request) -> Response:
-        """CORS preflight."""
-        return Response(
-            status_code=204,
-            headers={
-                "Access-Control-Allow-Origin": "*",
-                "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-                "Access-Control-Allow-Headers": "Content-Type",
-            },
-        )
-except ImportError:
-    pass
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
